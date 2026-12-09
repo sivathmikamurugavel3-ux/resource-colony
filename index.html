@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0078: RESOURCE COLONY</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Starfield & Planetary Canvas -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast / Floating Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       SCREEN 1: MAIN MENU
+  ========================================================== -->
+  <section id="mainMenuScreen" class="screen active">
+    <div class="menu-shell">
+      <div class="menu-badge">SECTOR G0078 // EXOPLANET KEPLER-442B</div>
+
+      <div class="menu-hero">
+        <div class="planet-emblem" aria-hidden="true">
+          <div class="planet-ring"></div>
+          <div class="planet-sphere">
+            <div class="planet-grid"></div>
+          </div>
+        </div>
+        <h1 class="game-title">RESOURCE COLONY</h1>
+        <p class="game-subtitle">Build. Balance. Survive.</p>
+      </div>
+
+      <div class="menu-actions">
+        <button id="continueColonyBtn" class="btn btn-accent btn-lg hidden" type="button">
+          <span class="btn-icon">▶</span> CONTINUE COLONY
+        </button>
+        <button id="startColonyBtn" class="btn btn-primary btn-lg" type="button">
+          <span class="btn-icon">✦</span> START COLONY
+        </button>
+        <button id="howToPlayBtn" class="btn btn-secondary btn-lg" type="button">
+          <span class="btn-icon">?</span> HOW TO PLAY
+        </button>
+      </div>
+
+      <div class="menu-objective-card">
+        <div class="card-header-line">
+          <span class="tag-dot cyan"></span>
+          <h2>GAME OBJECTIVE</h2>
+        </div>
+        <p>
+          As Commander of Outpost G0078, establish a self-sustaining human settlement on a hostile frontier world.
+          Balance <strong>Food</strong>, <strong>Energy</strong>, and <strong>Population</strong> across three escalating
+          operational stages—<strong>Settlement</strong>, <strong>Expansion</strong>, and <strong>Survival</strong>—while
+          withstanding solar storms, shortages, and systems failures.
+        </p>
+        <div class="objective-pillars">
+          <div class="pillar">
+            <span class="pillar-icon food">🌱</span>
+            <div>
+              <strong>Food Security</strong>
+              <small>Feed growing colonists daily</small>
+            </div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-icon energy">⚡</span>
+            <div>
+              <strong>Power Grid</strong>
+              <small>Fuel facilities &amp; life support</small>
+            </div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-icon pop">👥</span>
+            <div>
+              <strong>Colony Growth</strong>
+              <small>Expand habitats &amp; morale</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="menu-footer">
+        <span>G0078: RESOURCE COLONY</span>
+        <span>•</span>
+        <button id="menuMuteBtn" class="link-btn" type="button">🔊 Audio: On</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: GAMEPLAY DASHBOARD
+  ========================================================== -->
+  <section id="gameScreen" class="screen">
+    <!-- Top Command Bar -->
+    <header class="top-hud">
+      <div class="hud-brand">
+        <div class="hud-logo">G0078</div>
+        <div class="hud-title-group">
+          <span class="hud-title">RESOURCE COLONY</span>
+          <span id="stageBadge" class="stage-pill">STAGE 1: SETTLEMENT</span>
+        </div>
+      </div>
+
+      <!-- Primary Resource Strip -->
+      <div class="resource-bar" role="status" aria-label="Colony Resources">
+        <div class="res-card" id="resPopCard" title="Current Population / Housing Capacity">
+          <div class="res-icon pop">👥</div>
+          <div class="res-info">
+            <span class="res-label">POPULATION</span>
+            <div class="res-value-row">
+              <span id="popValue" class="res-value">10</span>
+              <span id="popCapValue" class="res-sub">/ 12</span>
+            </div>
+            <span id="popDelta" class="res-delta neutral">Growth steady</span>
+          </div>
+        </div>
+
+        <div class="res-card" id="resFoodCard" title="Available Food Stockpile and Net Daily Change">
+          <div class="res-icon food">🌱</div>
+          <div class="res-info">
+            <span class="res-label">FOOD</span>
+            <div class="res-value-row">
+              <span id="foodValue" class="res-value">65</span>
+              <span id="foodMaxValue" class="res-sub">/ 250</span>
+            </div>
+            <span id="foodDelta" class="res-delta neutral">+0 / day</span>
+          </div>
+        </div>
+
+        <div class="res-card" id="resEnergyCard" title="Available Energy Reserve and Net Daily Change">
+          <div class="res-icon energy">⚡</div>
+          <div class="res-info">
+            <span class="res-label">ENERGY</span>
+            <div class="res-value-row">
+              <span id="energyValue" class="res-value">60</span>
+              <span id="energyMaxValue" class="res-sub">/ 240</span>
+            </div>
+            <span id="energyDelta" class="res-delta neutral">+0 / day</span>
+          </div>
+        </div>
+
+        <div class="res-card" id="resHappyCard" title="Colony Morale & Wellbeing">
+          <div class="res-icon happy">💠</div>
+          <div class="res-info">
+            <span class="res-label">HAPPINESS</span>
+            <div class="res-value-row">
+              <span id="happyValue" class="res-value">75%</span>
+            </div>
+            <span id="happyDelta" class="res-delta positive">Stable</span>
+          </div>
+        </div>
+
+        <div class="res-card" id="resResearchCard" title="Research Points for Unlocking Technologies">
+          <div class="res-icon research">🔬</div>
+          <div class="res-info">
+            <span class="res-label">RESEARCH</span>
+            <div class="res-value-row">
+              <span id="researchValue" class="res-value">0</span>
+              <span class="res-sub">RP</span>
+            </div>
+            <span id="researchDelta" class="res-delta neutral">+2 / day</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day & Simulation Controls -->
+      <div class="hud-controls">
+        <div class="day-counter">
+          <span class="day-label">SURVIVAL DAY</span>
+          <span id="dayValue" class="day-num">1</span>
+          <div class="cycle-bar-wrap" title="Auto-simulation day progress">
+            <div id="cycleProgressBar" class="cycle-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="control-buttons">
+          <button id="nextDayBtn" class="btn btn-primary btn-sm" type="button" title="Advance simulation by 1 day">
+            NEXT DAY ⏭
+          </button>
+          <button id="pauseBtn" class="btn btn-secondary btn-sm" type="button" title="Pause or resume automatic day simulation">
+            ⏸ PAUSE
+          </button>
+          <button id="researchBtn" class="btn btn-violet btn-sm" type="button" title="Open Technology Research Tree">
+            🔬 TECH <span id="techBadgeCount" class="mini-badge hidden">!</span>
+          </button>
+          <button id="muteBtn" class="btn btn-icon-only btn-sm" type="button" title="Toggle Sound & Ambient Audio">
+            🔊
+          </button>
+          <button id="helpInGameBtn" class="btn btn-icon-only btn-sm" type="button" title="How to Play">
+            ?
+          </button>
+          <button id="restartBtn" class="btn btn-danger-ghost btn-sm" type="button" title="Restart Colony">
+            ↺
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Critical Warning Banner (Hidden unless emergency) -->
+    <div id="criticalBanner" class="critical-banner hidden" role="alert">
+      <span class="pulse-alert">⚠</span>
+      <span id="criticalBannerText">CRITICAL ALERT</span>
+    </div>
+
+    <!-- Main 3-Column Command Workspace -->
+    <main class="workspace-grid">
+      <!-- LEFT PANEL: CONSTRUCTION DECK -->
+      <aside class="panel build-panel">
+        <div class="panel-header">
+          <div>
+            <h2>CONSTRUCTION</h2>
+            <p class="panel-sub">Select a structure to build on an open sector</p>
+          </div>
+          <span id="sectorCountBadge" class="chip">0 / 12 Sectors</span>
+        </div>
+
+        <div id="buildingDeck" class="building-deck">
+          <!-- Populated dynamically by game.js -->
+        </div>
+      </aside>
+
+      <!-- CENTER PANEL: COLONY MAP & SECTOR INSPECTOR -->
+      <section class="panel map-panel">
+        <div class="panel-header">
+          <div>
+            <h2>COLONY SECTOR MAP</h2>
+            <p id="mapHintText" class="panel-sub">Click an empty sector to build, or a facility to upgrade &amp; manage</p>
+          </div>
+          <div class="sustainability-pill" id="waterPill" title="Water Sustainability boosts Farm yield and morale">
+            💧 Sustainability: <strong id="sustainabilityValue">100%</strong>
+          </div>
+        </div>
+
+        <!-- Stage Objective Tracker -->
+        <div class="stage-tracker">
+          <div class="stage-tracker-head">
+            <span id="stageObjectiveTitle">STAGE 1 OBJECTIVES — SETTLEMENT</span>
+            <span id="stageModifierText" class="stage-mod">Standard Planetary Conditions</span>
+          </div>
+          <div id="stageChecklist" class="stage-checklist">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Colony Map Container with FX Canvas -->
+        <div class="colony-map-wrapper">
+          <canvas id="mapFxCanvas" aria-hidden="true"></canvas>
+
+          <!-- Command Core Banner -->
+          <div class="command-core-bar">
+            <div class="core-emblem">🛰️</div>
+            <div class="core-info">
+              <strong>COMMAND CORE MK-I</strong>
+              <span>Base Housing: +12 • Emergency Power: +8/day • Base Research: +2/day</span>
+            </div>
+            <div class="core-status online">ONLINE</div>
+          </div>
+
+          <!-- 12 Interactive Colony Sectors -->
+          <div id="colonyGrid" class="colony-grid" role="grid" aria-label="Colony Building Sectors">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Selected Sector Inspector Drawer -->
+        <div id="sectorInspector" class="sector-inspector">
+          <div class="inspector-empty">
+            <span>Select any sector above to inspect, construct, upgrade, or toggle power.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: TELEMETRY, PRODUCTION BREAKDOWN & EVENT LOG -->
+      <aside class="panel telemetry-panel">
+        <div class="panel-header">
+          <div>
+            <h2>COLONY TELEMETRY</h2>
+            <p class="panel-sub">Daily resource balance &amp; mission log</p>
+          </div>
+        </div>
+
+        <!-- Production vs Consumption Breakdown -->
+        <div class="telemetry-card">
+          <h3>DAILY RESOURCE BALANCE</h3>
+          <div class="balance-rows">
+            <div class="balance-row">
+              <span class="b-label">🌱 Food</span>
+              <span class="b-detail" id="foodBreakdown">+0 prod / -0 used</span>
+              <span class="b-net" id="foodNetBadge">+0</span>
+            </div>
+            <div class="balance-row">
+              <span class="b-label">⚡ Energy</span>
+              <span class="b-detail" id="energyBreakdown">+0 prod / -0 used</span>
+              <span class="b-net" id="energyNetBadge">+0</span>
+            </div>
+            <div class="balance-row">
+              <span class="b-label">🔬 Research</span>
+              <span class="b-detail" id="researchBreakdown">Base + Labs</span>
+              <span class="b-net" id="researchNetBadge">+2</span>
+            </div>
+            <div class="balance-row">
+              <span class="b-label">👥 Growth</span>
+              <span class="b-detail" id="growthProgressLabel">0% to next colonist</span>
+              <span class="b-net" id="growthRateBadge">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Effects / Events -->
+        <div class="telemetry-card">
+          <h3>ACTIVE CONDITIONS</h3>
+          <div id="activeEffectsList" class="active-effects-list">
+            <div class="effect-empty">Nominal planetary conditions.</div>
+          </div>
+        </div>
+
+        <!-- Event Log -->
+        <div class="telemetry-card log-card">
+          <div class="log-header">
+            <h3>COLONY LOG</h3>
+            <span class="chip subtle">Live Feed</span>
+          </div>
+          <div id="eventLogList" class="event-log-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       MODAL: RESEARCH TREE
+  ========================================================== -->
+  <div id="researchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="researchModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="researchModalTitle">🔬 XENOTECH RESEARCH LAB</h2>
+          <p class="modal-sub">Spend Research Points (RP) to unlock permanent colony upgrades</p>
+        </div>
+        <div class="modal-header-right">
+          <span class="rp-pill">Available: <strong id="modalRpValue">0</strong> RP</span>
+          <button class="modal-close" data-close-modal="researchModal" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="researchGrid" class="research-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: RANDOM EVENT / DECISION
+  ========================================================== -->
+  <div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <div class="modal-card modal-md">
+      <div class="event-modal-banner" id="eventModalBanner">
+        <span id="eventModalIcon" class="event-big-icon">⚡</span>
+        <span id="eventModalTag" class="event-tag">COLONY EVENT</span>
+      </div>
+      <h2 id="eventModalTitle" class="event-title">Event Title</h2>
+      <p id="eventModalDesc" class="event-desc">Event description...</p>
+      <div id="eventModalEffects" class="event-effects-box"></div>
+      <div id="eventModalActions" class="modal-actions">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: STAGE COMPLETE TRANSITION
+  ========================================================== -->
+  <div id="stageModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stageModalTitle">
+    <div class="modal-card modal-md stage-clear-card">
+      <div class="stage-clear-badge">STAGE CLEARED</div>
+      <h2 id="stageModalTitle">LEVEL COMPLETE</h2>
+      <p id="stageModalDesc" class="event-desc"></p>
+      <div id="stageModalDetails" class="event-effects-box"></div>
+      <div class="modal-actions">
+        <button id="stageContinueBtn" class="btn btn-primary btn-lg" type="button">ADVANCE TO NEXT STAGE ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: HOW TO PLAY
+  ========================================================== -->
+  <div id="howToPlayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToPlayTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="howToPlayTitle">COMMANDER BRIEFING — HOW TO PLAY</h2>
+          <p class="modal-sub">Master the colony economy to survive all 3 stages</p>
+        </div>
+        <button class="modal-close" data-close-modal="howToPlayModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h3>1. Balance Core Resources</h3>
+          <p>Every day, your <strong>Population</strong> consumes Food and operational buildings consume <strong>Energy</strong>. Keep both above zero! Running out of Food or Energy for <strong>3 consecutive days</strong> causes colony collapse.</p>
+        </div>
+        <div class="guide-item">
+          <h3>2. Construct &amp; Upgrade</h3>
+          <p>Select a building in the Construction panel or click an empty sector on the Colony Map. Click existing buildings to <strong>Upgrade (up to Lv. 3)</strong>, <strong>Toggle Standby</strong> to save energy, or <strong>Decommission</strong> for a partial refund.</p>
+        </div>
+        <div class="guide-item">
+          <h3>3. Sustain &amp; Research</h3>
+          <p><strong>Water Facilities</strong> increase Farm yields and stabilize happiness. <strong>Medical Centers</strong> protect morale and growth. <strong>Research Labs</strong> generate RP to unlock game-changing technologies.</p>
+        </div>
+        <div class="guide-item">
+          <h3>4. Conquer 3 Stages</h3>
+          <p>Complete objectives in <strong>Stage 1: Settlement</strong>, <strong>Stage 2: Expansion</strong> (higher upkeep), and <strong>Stage 3: Survival</strong> (harsh solar dimming &amp; intense storms) to establish your colony!</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" data-close-modal="howToPlayModal" type="button">UNDERSTOOD, COMMANDER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRM RESTART
+  ========================================================== -->
+  <div id="confirmRestartModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <h2>RESTART COLONY?</h2>
+      <p class="event-desc">This will erase your current outpost progress and start a fresh expedition on Day 1.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" data-close-modal="confirmRestartModal" type="button">CANCEL</button>
+        <button id="confirmRestartBtn" class="btn btn-danger" type="button">CONFIRM RESTART</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 3: VICTORY SCREEN
+  ========================================================== -->
+  <section id="victoryScreen" class="screen end-screen">
+    <div class="end-card victory-card">
+      <div class="end-badge victory">MISSION ACCOMPLISHED</div>
+      <h1 class="end-title victory">COLONY ESTABLISHED!</h1>
+      <p class="end-subtitle">
+        Against solar storms, frontier scarcity, and harsh planetary conditions, Outpost G0078 has achieved permanent self-sufficiency.
+      </p>
+
+      <div class="rating-showcase">
+        <span class="rating-label">FINAL COLONY RATING</span>
+        <span id="victoryRating" class="rating-grade">S</span>
+      </div>
+
+      <div class="end-stats-grid">
+        <div class="end-stat">
+          <span class="stat-lbl">Final Population</span>
+          <strong id="vicPop" class="stat-val">0</strong>
+        </div>
+        <div class="end-stat">
+          <span class="stat-lbl">Total Survival Days</span>
+          <strong id="vicDays" class="stat-val">0</strong>
+        </div>
+        <div class="end-stat">
+          <span class="stat-lbl">Buildings Constructed</span>
+          <strong id="vicBuildings" class="stat-val">0</strong>
+        </div>
+        <div class="end-stat">
+          <span class="stat-lbl">Final Happiness</span>
+          <strong id="vicHappy" class="stat-val">0%</strong>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button id="playAgainBtn" class="btn btn-primary btn-lg" type="button">PLAY AGAIN</button>
+        <button id="victoryMenuBtn" class="btn btn-secondary btn-lg" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 4: GAME OVER SCREEN
+  ========================================================== -->
+  <section id="gameOverScreen" class="screen end-screen">
+    <div class="end-card gameover-card">
+      <div class="end-badge danger">TRANSMISSION LOST</div>
+      <h1 class="end-title danger">COLONY FAILED</h1>
+      <p id="gameOverReason" class="end-subtitle">Essential life-support resources reached critical levels.</p>
+
+      <div class="end-stats-grid">
+        <div class="end-stat">
+          <span class="stat-lbl">Survival Duration</span>
+          <strong id="goDays" class="stat-val">0 Days</strong>
+        </div>
+        <div class="end-stat">
+          <span class="stat-lbl">Stage Reached</span>
+          <strong id="goStage" class="stat-val">Stage 1</strong>
+        </div>
+        <div class="end-stat">
+          <span class="stat-lbl">Peak Population</span>
+          <strong id="goPop" class="stat-val">0</strong>
+        </div>
+        <div class="end-stat">
+          <span class="stat-lbl">Buildings Constructed</span>
+          <strong id="goBuildings" class="stat-val">0</strong>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button id="restartColonyBtn" class="btn btn-primary btn-lg" type="button">RESTART COLONY</button>
+        <button id="gameOverMenuBtn" class="btn btn-secondary btn-lg" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
