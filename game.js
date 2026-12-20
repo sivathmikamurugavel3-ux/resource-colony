@@ -1281,8 +1281,9 @@
     document.getElementById("stageBadge").textContent = stageCfg.badge;
     document.getElementById("dayValue").textContent = state.day;
 
-    document.getElementById("popValue").textContent = state.population;
+    setResourceValue("popValue", "resPopCard", state.population, !deltas);
     document.getElementById("popCapValue").textContent = `/ ${caps.popCap}`;
+    updateResourceMeter("resPopCard", "popMeter", state.population, caps.popCap);
     const popDeltaEl = document.getElementById("popDelta");
     if (state.population >= caps.popCap) {
       popDeltaEl.textContent = "Housing Full";
@@ -1295,14 +1296,16 @@
       popDeltaEl.className = "res-delta neutral";
     }
 
-    document.getElementById("foodValue").textContent = state.food;
+    setResourceValue("foodValue", "resFoodCard", state.food, !deltas);
     document.getElementById("foodMaxValue").textContent = `/ ${caps.foodMax}`;
+    updateResourceMeter("resFoodCard", "foodMeter", state.food, caps.foodMax);
     const foodDeltaEl = document.getElementById("foodDelta");
     foodDeltaEl.textContent = `${forecast.foodNet >= 0 ? "+" : ""}${forecast.foodNet} / day`;
     foodDeltaEl.className = `res-delta ${forecast.foodNet >= 0 ? "positive" : "negative"}`;
 
-    document.getElementById("energyValue").textContent = state.energy;
+    setResourceValue("energyValue", "resEnergyCard", state.energy, !deltas);
     document.getElementById("energyMaxValue").textContent = `/ ${caps.energyMax}`;
+    updateResourceMeter("resEnergyCard", "energyMeter", state.energy, caps.energyMax);
     const energyDeltaEl = document.getElementById("energyDelta");
     energyDeltaEl.textContent = `${forecast.energyNet >= 0 ? "+" : ""}${forecast.energyNet} / day`;
     energyDeltaEl.className = `res-delta ${forecast.energyNet >= 0 ? "positive" : "negative"}`;
@@ -1368,6 +1371,30 @@
     el.classList.remove("flash-up", "flash-down");
     void el.offsetWidth; // trigger reflow
     el.classList.add(delta > 0 ? "flash-up" : "flash-down");
+  }
+
+  function setResourceValue(valueId, cardId, value, animateChange) {
+    const valueElement = document.getElementById(valueId);
+    const previousValue = Number(valueElement.textContent);
+    valueElement.textContent = value;
+
+    if (animateChange && Number.isFinite(previousValue) && previousValue !== value) {
+      flashCard(cardId, value - previousValue);
+    }
+  }
+
+  function updateResourceMeter(cardId, meterId, value, capacity) {
+    const card = document.getElementById(cardId);
+    const meter = document.getElementById(meterId);
+    const safeCapacity = Math.max(1, capacity);
+    const ratio = Math.max(0, Math.min(1, value / safeCapacity));
+    const isLow = ratio <= 0.2;
+
+    meter.querySelector(".res-meter-fill").style.width = `${ratio * 100}%`;
+    meter.setAttribute("aria-valuenow", String(value));
+    meter.setAttribute("aria-valuemax", String(capacity));
+    meter.setAttribute("aria-valuetext", `${value} of ${capacity}${isLow ? ", low" : ""}`);
+    card.classList.toggle("low", isLow);
   }
 
   function renderStageTracker(stageCfg) {
